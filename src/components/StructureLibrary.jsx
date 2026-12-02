@@ -26,7 +26,8 @@ export default function StructureLibrary({
     try {
       const id = normalizePdbId(search);
       setValidationError("");
-      if (id === lookupId) lookup.retry();
+      if (id === lookupId && lookup.data) onSelectStructure(lookup.data.entry);
+      else if (id === lookupId && !lookup.loading) lookup.retry();
       else setLookupId(id);
     } catch (error) {
       setValidationError(error.message);

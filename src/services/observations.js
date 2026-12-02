@@ -11,6 +11,12 @@ export async function requestNotes(path = "", options = {}) {
   return data;
 }
 export function viewNote(row) {
-  return { id: row.id, text: row.note, linkedStructure: { id: row.pdb_code, title: row.pdb_code },
-    chainId: row.chain_id, rotation: row.rotation, highlighted: row.highlighted };
+  return {
+    id: row.id,
+    text: row.note,
+    linkedStructure: { id: row.pdb_code, title: row.pdb_code },
+    chainId: row.chain_id,
+    rotation: row.rotation,
+    highlighted: row.highlighted,
+  };
 }

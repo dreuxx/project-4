@@ -1,7 +1,7 @@
 # Configurar y entregar el proyecto 4
 
 ## 1. Usar los ZIP
-Cada ZIP contiene el código completo hasta esa etapa. El 04 es la versión final. Si trabajas por PR empieza por 01, copia el contenido a la raíz de tu repo actual, revisa y prueba el cambio, abre tu PR y después sigue con 02, 03 y 04. Conserva tu carpeta .git. No subas los ZIP, node_modules, dist ni .env. Para entender qué cambió mira el archivo ETAPA.txt en cada ZIP.
+Cada ZIP contiene el código completo hasta esa etapa. La etapa 05 revisada es la versión final y contiene todo el código. Si ya aplicaste la 04, continúa con la 05. Si trabajas por PR empieza por 01, copia el contenido a la raíz de tu repo actual, revisa y prueba el cambio, abre tu PR y después sigue con 02, 03 y 04. Conserva tu carpeta .git. No subas los ZIP, node_modules, dist ni .env. Para entender qué cambió mira el archivo ETAPA.txt en cada ZIP.
 
 ## 2. Preparar Supabase
 Crea un proyecto de prueba en Supabase y abre su SQL Editor. Ejecuta una vez backend/supabase/migrations/001_observations.sql sobre una base nueva. La tabla observations debe aparecer en public. Deja habilitada la Data API para el esquema public. La migración habilita RLS, quita permisos directos a clientes públicos y concede CRUD al rol del servidor.

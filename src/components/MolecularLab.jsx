@@ -25,11 +25,23 @@ export default function MolecularLab({ selectedStructure, onSelectStructure }) {
   const [rotation, setRotation] = useState(0);
   const [highlighted, setHighlighted] = useState(false);
 
-  const { notes: observations, busy, error: noteError, change, reload } = useObservations();
+  const {
+    notes: observations,
+    loaded,
+    busy,
+    error: noteError,
+    change,
+    reload,
+  } = useObservations();
   function saveObservation(text) {
     if (busy || loading || error || !chain) return false;
-    return change("POST", null, {note:text, pdb_code:structureId, chain_id:chain.id,
-      rotation, highlighted:canHighlight && highlighted});
+    return change("POST", null, {
+      note: text,
+      pdb_code: structureId,
+      chain_id: chain.id,
+      rotation,
+      highlighted: canHighlight && highlighted,
+    });
   }
 
   function restoreObservation(observation) {
@@ -139,7 +151,7 @@ export default function MolecularLab({ selectedStructure, onSelectStructure }) {
         </p>
         <p role="status">
           {selectedStructure
-            ? `Linked archive record: ${selectedStructure.id} — ${selectedStructure.title}`
+            ? `Linked archive record: ${selectedStructure.id} — ${model?.entry.title ?? selectedStructure.title}`
             : "Choose an archive record below to link it to your next observation."}
         </p>
         <a href="#biblioteca">Choose an archive record ↓</a>
@@ -150,23 +162,32 @@ export default function MolecularLab({ selectedStructure, onSelectStructure }) {
         )}
       </div>
       {busy && <p role="status">Updating the notebook…</p>}
-      {noteError && <div role="alert">{noteError} <button onClick={reload} disabled={busy}>Reload notes</button></div>}
+      {noteError && (
+        <div role="alert">
+          {noteError}{" "}
+          <button onClick={reload} disabled={busy}>
+            Reload notes
+          </button>
+        </div>
+      )}
       <div className="notebook-grid">
         <ObservationForm
           rotation={rotation}
           highlighted={canHighlight && highlighted}
           viewerId={structureId}
-          disabled={busy || loading || !!error}
+          disabled={!loaded || busy || loading || !!error}
           selectedStructure={model?.entry ?? selectedStructure}
           onSave={saveObservation}
         />
-        <ObservationList
-          observations={observations}
-          busy={busy}
-          onEdit={(id,note)=>change("PATCH", id, {note})}
-          onRemove={(id)=>change("DELETE",id)}
-          onRestore={restoreObservation}
-        />
+        {loaded && (
+          <ObservationList
+            observations={observations}
+            busy={busy}
+            onEdit={(id, note) => change("PATCH", id, { note })}
+            onRemove={(id) => change("DELETE", id)}
+            onRestore={restoreObservation}
+          />
+        )}
       </div>
     </section>
   );

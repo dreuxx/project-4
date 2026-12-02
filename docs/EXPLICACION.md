@@ -1,3 +1,5 @@
+> Archivo histórico del proyecto 3. Para la persistencia, las rutas y el despliegue actuales, lee [la guía del proyecto 4](PROYECTO4.md).
+
 # Entender el proyecto 2
 
 ## La pantalla depende del estado

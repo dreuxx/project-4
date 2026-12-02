@@ -1,6 +1,12 @@
 import { useRef, useState } from "react";
 
-export default function ObservationList({ observations, onRemove, onRestore, onEdit, busy }) {
+export default function ObservationList({
+  observations,
+  onRemove,
+  onRestore,
+  onEdit,
+  busy,
+}) {
   const [filter, setFilter] = useState("all");
   const [newestFirst, setNewestFirst] = useState(true);
   const [announcement, setAnnouncement] = useState("");
@@ -13,7 +19,7 @@ export default function ObservationList({ observations, onRemove, onRestore, onE
   const visible = newestFirst ? [...filtered].reverse() : filtered;
 
   async function removeNote(id) {
-    if (!await onRemove(id)) return;
+    if (!(await onRemove(id))) return;
     setAnnouncement("Observation removed.");
     heading.current.focus();
   }
@@ -73,16 +79,49 @@ export default function ObservationList({ observations, onRemove, onRestore, onE
                 {observation.chainId ?? "A"} · Linked record:{" "}
                 {observation.linkedStructure?.id ?? "none"}
               </p>
-              {editing === observation.id ? <form onSubmit={async e=>{
-                e.preventDefault();
-                if(await onEdit(observation.id,draft)){setEditing(null);setAnnouncement("Observation updated.");}
-              }}>
-                <label>Edit observation <textarea value={draft} disabled={busy} maxLength={240} required onChange={e=>setDraft(e.target.value)} /></label>
-                <button disabled={busy || !draft.trim()}>Save changes</button>
-                <button type="button" disabled={busy} onClick={()=>setEditing(null)}>Cancel</button>
-              </form> : <p className="saved-text">{observation.text}</p>}
+              {editing === observation.id ? (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (await onEdit(observation.id, draft)) {
+                      setEditing(null);
+                      setAnnouncement("Observation updated.");
+                    }
+                  }}
+                >
+                  <label>
+                    Edit observation{" "}
+                    <textarea
+                      value={draft}
+                      disabled={busy}
+                      maxLength={240}
+                      required
+                      onChange={(e) => setDraft(e.target.value)}
+                    />
+                  </label>
+                  <button disabled={busy || !draft.trim()}>Save changes</button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => setEditing(null)}
+                  >
+                    Cancel
+                  </button>
+                </form>
+              ) : (
+                <p className="saved-text">{observation.text}</p>
+              )}
               <div className="note-actions">
-                <button type="button" disabled={busy} onClick={()=>{setDraft(observation.text);setEditing(observation.id);}}>Edit</button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    setDraft(observation.text);
+                    setEditing(observation.id);
+                  }}
+                >
+                  Edit
+                </button>
                 <button type="button" onClick={() => restoreView(observation)}>
                   Restore view
                 </button>

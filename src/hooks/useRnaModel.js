@@ -15,7 +15,7 @@ export default function useRnaModel(id) {
     }, 20000);
     async function load() {
       try {
-        const data = await fetchRnaModel(id, controller.signal, attempt > 0);
+        const data = await fetchRnaModel(id, controller.signal);
         if (!cancelled) setResult({ id, data, error: null });
       } catch (error) {
         if (!cancelled)

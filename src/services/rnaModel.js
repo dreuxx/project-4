@@ -6,12 +6,12 @@ export function normalizePdbId(value) {
     throw new Error("Enter a four-character PDB code, such as 1EHZ.");
   return id;
 }
-export async function fetchRnaModel(id, signal, refresh = false) {
+export async function fetchRnaModel(id, signal) {
   id = normalizePdbId(id);
-  if (!refresh && cache.has(id)) return cache.get(id);
+  if (cache.has(id)) return cache.get(id);
   const [metadataResponse, coordinatesResponse] = await Promise.all([
     fetch(`https://data.rcsb.org/rest/v1/core/entry/${id}`, { signal }),
-    fetch(`https://files.rcsb.org/download/${id}.cif`, { signal }),
+    fetch(`https://models.rcsb.org/v1/${id}/atoms?label_atom_id=C4%27&encoding=cif`, { signal }),
   ]);
   for (const response of [metadataResponse, coordinatesResponse]) {
     if (!response.ok)

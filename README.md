@@ -27,3 +27,6 @@ A note is 1–240 characters; chain_id is 1–32; rotation is an integer from -1
 
 ## Tests
 In backend: npm run typecheck and npm test. The HTTP tests run Express and the Supabase client with a local PostgREST test double; they do not use a live account. In the root: npm test and npm run build. Use backend/requests.http for live verification.
+
+## Review evidence
+See [the acceptance review](docs/REVISION.md) for local database and browser results, outstanding production checks and the grading checklist.
