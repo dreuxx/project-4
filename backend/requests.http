@@ -1,0 +1,25 @@
+@base = http://localhost:3001
+@id = REPLACE_WITH_ID_FROM_POST
+###
+GET {{base}}/
+###
+POST {{base}}/api/observations
+Content-Type: application/json
+
+{"pdb_code":"1EHZ","chain_id":"A","rotation":30,"highlighted":false,"note":"The bend is visible."}
+###
+GET {{base}}/api/observations?pdb=1EHZ
+###
+GET {{base}}/api/observations/{{id}}
+###
+PATCH {{base}}/api/observations/{{id}}
+Content-Type: application/json
+
+{"note":"I rotated it another 30 degrees."}
+###
+DELETE {{base}}/api/observations/{{id}}
+###
+POST {{base}}/api/observations
+Content-Type: application/json
+
+{"note":""}
