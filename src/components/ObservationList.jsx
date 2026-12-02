@@ -1,17 +1,19 @@
 import { useRef, useState } from "react";
 
-export default function ObservationList({ observations, onRemove, onRestore }) {
+export default function ObservationList({ observations, onRemove, onRestore, onEdit, busy }) {
   const [filter, setFilter] = useState("all");
   const [newestFirst, setNewestFirst] = useState(true);
   const [announcement, setAnnouncement] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState("");
   const heading = useRef(null);
   const filtered = observations.filter(
     (observation) => filter === "all" || observation.highlighted,
   );
   const visible = newestFirst ? [...filtered].reverse() : filtered;
 
-  function removeNote(id) {
-    onRemove(id);
+  async function removeNote(id) {
+    if (!await onRemove(id)) return;
     setAnnouncement("Observation removed.");
     heading.current.focus();
   }
@@ -29,7 +31,7 @@ export default function ObservationList({ observations, onRemove, onRestore }) {
         <span className="note-total">{observations.length}</span>
       </h3>
       <p className="session-note">
-        Saved in this session. Reloading the page clears your notes.
+        Shared class notebook. Observations stay here after a reload.
       </p>
       {observations.length > 0 && (
         <div className="note-toolbar">
@@ -71,13 +73,22 @@ export default function ObservationList({ observations, onRemove, onRestore }) {
                 {observation.chainId ?? "A"} · Linked record:{" "}
                 {observation.linkedStructure?.id ?? "none"}
               </p>
-              <p className="saved-text">{observation.text}</p>
+              {editing === observation.id ? <form onSubmit={async e=>{
+                e.preventDefault();
+                if(await onEdit(observation.id,draft)){setEditing(null);setAnnouncement("Observation updated.");}
+              }}>
+                <label>Edit observation <textarea value={draft} disabled={busy} maxLength={240} required onChange={e=>setDraft(e.target.value)} /></label>
+                <button disabled={busy || !draft.trim()}>Save changes</button>
+                <button type="button" disabled={busy} onClick={()=>setEditing(null)}>Cancel</button>
+              </form> : <p className="saved-text">{observation.text}</p>}
               <div className="note-actions">
+                <button type="button" disabled={busy} onClick={()=>{setDraft(observation.text);setEditing(observation.id);}}>Edit</button>
                 <button type="button" onClick={() => restoreView(observation)}>
                   Restore view
                 </button>
                 <button
                   type="button"
+                  disabled={busy}
                   onClick={() => removeNote(observation.id)}
                 >
                   Remove

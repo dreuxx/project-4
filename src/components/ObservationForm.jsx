@@ -13,7 +13,7 @@ export default function ObservationForm({
   const [hasError, setHasError] = useState(false);
   const noteInput = useRef(null);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     const text = note.trim();
     if (!text) {
@@ -22,8 +22,8 @@ export default function ObservationForm({
       noteInput.current.focus();
       return;
     }
-    if (onSave(text) === false) {
-      setFeedback("Wait for the structure to load before saving.");
+    if ((await onSave(text)) === false) {
+      setFeedback("Your observation was not saved. Your text is still here.");
       return;
     }
     setNote("");
@@ -42,6 +42,7 @@ export default function ObservationForm({
       </p>
       <label htmlFor="observation-text">Observation</label>
       <textarea
+        disabled={disabled}
         ref={noteInput}
         id="observation-text"
         rows="4"

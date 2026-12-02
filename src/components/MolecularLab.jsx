@@ -1,3 +1,4 @@
+import useObservations from "../hooks/useObservations";
 import useRnaModel from "../hooks/useRnaModel";
 import { useState } from "react";
 import MoleculeViewer from "./MoleculeViewer";
@@ -24,25 +25,11 @@ export default function MolecularLab({ selectedStructure, onSelectStructure }) {
   const [rotation, setRotation] = useState(0);
   const [highlighted, setHighlighted] = useState(false);
 
-  const [observations, setObservations] = useState([]);
-
+  const { notes: observations, busy, error: noteError, change, reload } = useObservations();
   function saveObservation(text) {
-    if (loading || error || !chain) return false;
-    const observation = {
-      id: crypto.randomUUID(),
-      text,
-      linkedStructure: model.entry,
-      chainId: chain.id,
-      rotation,
-      highlighted: canHighlight && highlighted,
-    };
-    setObservations((current) => [...current, observation]);
-  }
-
-  function removeObservation(id) {
-    setObservations((current) =>
-      current.filter((observation) => observation.id !== id),
-    );
+    if (busy || loading || error || !chain) return false;
+    return change("POST", null, {note:text, pdb_code:structureId, chain_id:chain.id,
+      rotation, highlighted:canHighlight && highlighted});
   }
 
   function restoreObservation(observation) {
@@ -162,18 +149,22 @@ export default function MolecularLab({ selectedStructure, onSelectStructure }) {
           </button>
         )}
       </div>
+      {busy && <p role="status">Updating the notebook…</p>}
+      {noteError && <div role="alert">{noteError} <button onClick={reload} disabled={busy}>Reload notes</button></div>}
       <div className="notebook-grid">
         <ObservationForm
           rotation={rotation}
           highlighted={canHighlight && highlighted}
           viewerId={structureId}
-          disabled={loading || !!error}
+          disabled={busy || loading || !!error}
           selectedStructure={model?.entry ?? selectedStructure}
           onSave={saveObservation}
         />
         <ObservationList
           observations={observations}
-          onRemove={removeObservation}
+          busy={busy}
+          onEdit={(id,note)=>change("PATCH", id, {note})}
+          onRemove={(id)=>change("DELETE",id)}
           onRestore={restoreObservation}
         />
       </div>
