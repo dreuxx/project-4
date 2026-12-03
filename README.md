@@ -1,7 +1,10 @@
 # RNA notebook · Project 4
 React keeps the RNA viewer from Project 3. An Express 5 API now saves observations in a shared Supabase table. Anyone who can reach this classroom demo API can edit its notes; use sample observations only. RCSB still supplies the molecules. The frontend receives no Supabase key.
 
-**Production API URL:** pending your Vercel deployment. Replace this line with the public production domain before submission.
+**Production API URL:** https://project-4-dreuxx.vercel.app
+
+**Example request:** `GET https://project-4-dreuxx.vercel.app/api/observations?pdb=1EHZ`
+
 **Setup, deployment and walkthrough (Spanish):** [docs/PROYECTO4.md](docs/PROYECTO4.md).
 
 ## Local run (Node 24)
